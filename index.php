@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Welcome to E-FARM - Your Agricultural Marketplace</title>
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/dark-theme.css">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1 class="hero-title">Welcome to E-FARM</h1>
+        <p class="hero-subtitle">Fresh Farm Products Delivered to Your Doorstep</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="container">
+        <div class="flex justify-center mb-6">
+            <form method="post" action="search.php" class="search-wrapper">
+                <input type="text" name="search" placeholder="Search for products..." class="search-input">
+                <button type="submit" name="submit" class="btn btn-primary btn-sm search-btn">Search</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.php" class="navbar-brand">E-FARM</a>
+            <ul class="navbar-menu">
+                <li><a href="index.php" class="navbar-link active">Home</a></li>
+                <li><a href="item.php" class="navbar-link">All Items</a></li>
+                <li><a href="login/login.php" class="navbar-link">Login</a></li>
+                <li><a href="signup/signup.php" class="navbar-link">Register</a></li>
+                <li><a href="admin/login.php" class="navbar-link">Admin</a></li>
+                <li>
+                    <button class="btn btn-ghost btn-sm theme-toggle-btn" aria-label="Toggle Theme" style="border:none;">
+                        <span class="icon-sun">☀️</span>
+                        <span class="icon-moon">🌙</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Category Grid -->
+    <div class="category-grid">
+        <a href="view.php?choice=FERTILIZER" class="category-card">
+            <span>🌱 FERTILIZER</span>
+        </a>
+        <a href="view.php?choice=HERBICIDE" class="category-card">
+            <span>🌿 HERBICIDE</span>
+        </a>
+        <a href="view.php?choice=INSECTICIDES" class="category-card">
+            <span>🐛 INSECTICIDES</span>
+        </a>
+        <a href="view.php?choice=PESTICIDES" class="category-card">
+            <span>🦟 PESTICIDES</span>
+        </a>
+        <a href="view.php?choice=SPICES" class="category-card">
+            <span>🌶️ SPICES</span>
+        </a>
+        <a href="view.php?choice=VEGETABLE" class="category-card">
+            <span>🥬 VEGETABLE</span>
+        </a>
+        <a href="view.php?choice=FRUIT" class="category-card">
+            <span>🍎 FRUIT</span>
+        </a>
+        <a href="view.php?choice=WAGON" class="category-card">
+            <span>🚜 WAGON</span>
+        </a>
+        <a href="view.php?choice=TOOLS" class="category-card">
+            <span>🔧 TOOLS</span>
+        </a>
+        <a href="view.php?choice=MOTOR" class="category-card">
+            <span>⚙️ MOTOR</span>
+        </a>
+        <a href="view.php?choice=EARTHMOVER" class="category-card">
+            <span>🏗️ EARTHMOVER</span>
+        </a>
+        <a href="view.php?choice=TRACTOR" class="category-card">
+            <span>🚜 TRACTOR</span>
+        </a>
+        <a href="view.php?choice=HARVESTER" class="category-card">
+            <span>🌾 HARVESTER</span>
+        </a>
+        <a href="view.php?choice=SPRAYER" class="category-card">
+            <span>💦 SPRAYER</span>
+        </a>
+        <a href="view.php?choice=OTHER" class="category-card">
+            <span>📦 OTHER</span>
+        </a>
+    </div>
+</body>
+</html>

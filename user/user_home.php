@@ -5,6 +5,13 @@ if(!isset($_SESSION['users_id'])) {
 } else {
     require_once '../config.php';
 }
+
+$cart_count = 0;
+if(isset($_SESSION['cart'])) {
+    foreach($_SESSION['cart'] as $item) {
+        $cart_count += intval($item['qty']);
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -40,7 +47,7 @@ if(!isset($_SESSION['users_id'])) {
                 <li><a href="user_home.php" class="navbar-link active">Home</a></li>
                 <li><a href="view_wishlist.php" class="navbar-link">WishList</a></li>
                 <li><a href="item.php" class="navbar-link">All Items</a></li>
-                <li><a href="purchase.php" class="navbar-link">Purchase</a></li>
+                <li><a href="cart.php" class="navbar-link" style="font-weight:bold;">Cart🛒(<?php echo $cart_count; ?>)</a></li>
                 <li><a href="user_order.php" class="navbar-link">My Orders</a></li>
                 <li><a href="user.php" class="navbar-link">My Account</a></li>
                 <li><a href="u_logout.php" class="navbar-link">Logout</a></li>

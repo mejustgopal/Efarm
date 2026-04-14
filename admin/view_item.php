@@ -1,120 +1,123 @@
 <?php
 session_start();
 require_once __DIR__ . '/../config.php';
+if(!isset($_SESSION['usr'])) { header('Location: login.php'); exit(); }
 
-if(!isset($_SESSION['usr'])) {
-    header('Location:login.php');
-}
+try {
+    $conn = getDbConnection();
+    $search = trim($_GET['s'] ?? '');
+    if($search) {
+        $stmt = $conn->prepare("SELECT * FROM items WHERE name LIKE ? OR brand LIKE ? OR types LIKE ? ORDER BY items_id DESC");
+        $like = '%'.$search.'%';
+        $stmt->bind_param("sss", $like, $like, $like);
+        $stmt->execute();
+        $result = $stmt->get_result();
+    } else {
+        $result = $conn->query("SELECT * FROM items ORDER BY items_id DESC");
+    }
+    $items = [];
+    while($r = $result->fetch_assoc()) $items[] = $r;
+} catch(Exception $e) { $items = []; }
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title><?php echo $_SESSION['usr']; ?> - Manage Products</title>
-    <link rel="stylesheet" href="../css/style.css">    <link rel="stylesheet" href="../css/dark-theme.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | E-FARM Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dark-theme.css">
     <script src="../js/theme.js"></script>
 </head>
-<body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="navbar-container">
-            <a href="admin_home.php" class="navbar-brand">E-FARM Admin</a>
-            <ul class="navbar-menu">
-                <li><a href="admin_home.php" class="navbar-link">Dashboard</a></li>
-                <li><a href="insert_item.php" class="navbar-link">Add Item</a></li>
-                <li><a href="insert_user.php" class="navbar-link">Add User</a></li>
-                <li><a href="view_item.php" class="navbar-link active">Manage Products</a></li>
-                <li><a href="view_user.php" class="navbar-link">Manage Users</a></li>
-                <li><a href="a_logout.php" class="navbar-link">Logout</a></li>
-                <li>
-                    <button class="btn btn-ghost btn-sm theme-toggle-btn" aria-label="Toggle Theme" style="border:none;">
-                        <span class="icon-sun">☀️</span>
-                        <span class="icon-moon">🌙</span>
-                    </button>
-                </li>
-            </ul>
+<body style="margin:0;padding:0;">
+<?php $activePage = 'products'; include 'admin_sidebar.php'; ?>
+
+    <div class="admin-content">
+        <div class="section-header">
+            <h2 class="section-title">🌾 Product Catalog <span style="font-weight:400;font-size:14px;color:var(--color-neutral-400);">(<?php echo count($items); ?> total)</span></h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <form method="GET" style="display:flex;gap:6px;">
+                    <input type="text" name="s" value="<?php echo htmlspecialchars($search); ?>" placeholder="Search products..." style="padding:8px 14px;border:1.5px solid rgba(0,0,0,0.1);border-radius:10px;font-size:13px;outline:none;font-family:inherit;background:rgba(255,255,255,0.9);" id="productSearch">
+                    <button type="submit" class="btn btn-ghost btn-sm" style="border-radius:10px;">Search</button>
+                    <?php if($search): ?><a href="view_item.php" class="btn btn-ghost btn-sm" style="border-radius:10px;">✕</a><?php endif; ?>
+                </form>
+                <a href="insert_item.php" class="btn btn-primary btn-sm" style="border-radius:10px;">+ Add Product</a>
+            </div>
         </div>
-    </nav>
 
-    <!-- Hero Section -->
-    <div class="hero" style="padding: var(--space-12) var(--space-6);">
-        <h1 class="hero-title" style="font-size: var(--font-size-4xl);">E-FARM ADMIN</h1>
-        <p class="hero-subtitle">Product Management</p>
-    </div>
+        <?php if(isset($_SESSION['tmp'])): ?>
+            <div style="background:#ECFDF5;color:#065F46;border:1px solid #6EE7B7;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px;">
+                ✅ <?php echo $_SESSION['tmp']; unset($_SESSION['tmp']); ?>
+            </div>
+        <?php endif; ?>
 
-    <!-- Search Bar -->
-    <div class="container">
-        <div class="flex justify-center mb-6">
-            <form method="post" action="search.php" class="search-wrapper">
-                <input type="text" name="search" placeholder="Search products..." class="search-input" autofocus>
-                <button type="submit" name="submit" class="btn btn-primary btn-sm search-btn">Search</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Products Table -->
-    <!-- Products Table -->
-    <div class="container">
-        <div class="flex justify-center">
-            <div class="table-container">
-                <h2 class="text-center mb-6">All Products</h2>
-                <table class="table">
+        <div class="admin-table-wrapper">
+            <div style="overflow-x:auto;">
+                <table class="admin-table" id="productsTable">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Brand</th>
-                            <th>Description</th>
+                            <th>Product</th>
                             <th>Type</th>
                             <th>Price</th>
                             <th>Stock</th>
-                            <th>Image</th>
-                            <th>Actions</th>
+                            <th style="text-align:center;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-<?php
-try {
-    $conn = getDbConnection();
-    
-    $sql = "SELECT * FROM items";
-    $result = mysqli_query($conn, $sql);
-    $resultCheck = mysqli_num_rows($result);
-    
-    if($resultCheck > 0) {
-        while ($row = mysqli_fetch_assoc($result)) {
-        echo "<tr>";
-        echo "<td>".$row['items_id']."</td>";
-        echo "<td>".$row['name']."</td>";
-        echo "<td>".$row['brand']."</td>";
-        echo "<td>".$row['description']."</td>";
-        echo "<td>".$row['types']."</td>";
-        echo "<td>₹".$row['price']."</td>";
-        echo "<td>".$row['stock']."</td>";
-        
-        $pathx = "image/";
-        $file = $row["img"];
-        echo "<td>";
-        echo '<img src="'.$pathx.$file.'" height="100" width="100" style="border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">';
-        echo "</td>";
-        
-        echo '<td style="display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: center;">';
-        echo '<a href="item_image.php?items_id='.$row['items_id'].'"><button class="btn btn-accent btn-sm">Upload</button></a>';
-        echo '<a href="edit_item.php?items_id='.$row['items_id'].'"><button class="btn btn-secondary btn-sm">Edit</button></a>';
-        echo '<a href="delete_item.php?items_id='.$row['items_id'].'"><button class="btn btn-ghost btn-sm" style="border-color: var(--color-error); color: var(--color-error);">Delete</button></a>';
-        echo '</td>';
-        echo "</tr>";
-    }
-} else {
-    echo "<tr><td colspan='9' class='text-center'>No items found</td></tr>";
-}
-} catch (Exception $e) {
-    echo "<tr><td colspan='9' class='text-center' style='color: var(--color-error);'>Error loading products</td></tr>";
-}
-?>
-            </tbody>
-        </table>
+                    <?php if(empty($items)): ?>
+                        <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--color-neutral-400);">No products found. <a href="insert_item.php" style="color:var(--color-primary-600);">Add one?</a></td></tr>
+                    <?php else: ?>
+                        <?php foreach($items as $row):
+                            $stock = intval($row['stock']);
+                            $stockClass = $stock > 10 ? 'in-stock' : ($stock > 0 ? 'low-stock' : 'out-stock');
+                            $stockLabel = $stock > 10 ? 'In Stock ('.$stock.')' : ($stock > 0 ? '⚠️ Low ('.$stock.')' : '❌ Out');
+                        ?>
+                        <tr>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <img src="image/<?php echo htmlspecialchars($row['img']); ?>"
+                                         style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid rgba(0,0,0,0.06);"
+                                         onerror="this.outerHTML='<div style=\'width:48px;height:48px;border-radius:10px;background:rgba(16,185,129,0.08);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;\'>📦</div>'">
+                                    <div>
+                                        <div style="font-weight:700;color:var(--color-neutral-900);font-size:14px;"><?php echo htmlspecialchars($row['name']); ?></div>
+                                        <div style="font-size:12px;color:var(--color-neutral-400);margin-top:1px;"><?php echo htmlspecialchars($row['brand']); ?> · #<?php echo $row['items_id']; ?></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span style="background:rgba(16,185,129,0.08);color:var(--color-primary-700);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;"><?php echo htmlspecialchars($row['types']); ?></span>
+                            </td>
+                            <td style="font-weight:800;color:#10B981;font-size:15px;">₹<?php echo number_format(floatval($row['price']),0); ?></td>
+                            <td>
+                                <span class="status-pill <?php echo $stockClass === 'in-stock' ? 's-5' : ($stockClass === 'low-stock' ? 's-3' : 's-0'); ?>"><?php echo $stockLabel; ?></span>
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:5px;justify-content:center;">
+                                    <a href="item_individual.php?items_id=<?php echo $row['items_id']; ?>" class="act-btn act-btn-view" title="View">👁️</a>
+                                    <a href="item_image.php?items_id=<?php echo $row['items_id']; ?>" class="act-btn act-btn-upload" title="Upload Image">🖼️</a>
+                                    <a href="edit_item.php?items_id=<?php echo $row['items_id']; ?>" class="act-btn act-btn-edit" title="Edit">✏️</a>
+                                    <a href="delete_item.php?items_id=<?php echo $row['items_id']; ?>" class="act-btn act-btn-delete" title="Delete"
+                                       onclick="return confirm('Delete \'<?php echo addslashes($row['name']); ?>\'? This cannot be undone.')">🗑️</a>
+                                </div>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
+
+    <script>
+    // Live filter
+    document.getElementById('productSearch').addEventListener('input', function() {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('#productsTable tbody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+    </script>
+</div></div>
 </body>
 </html>

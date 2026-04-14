@@ -43,17 +43,22 @@
             ?>
             
             <form action="admin_home.php" method="POST">
-                <div class="form-group">
-                    <label for="CODE" class="form-label">Admin Access Code</label>
-                    <input type="password" id="CODE" name="CODE" class="form-input" placeholder="Enter admin code" autofocus required>
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label for="username" class="form-label" style="font-weight:700; color:var(--color-neutral-400); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Username</label>
+                    <input type="text" id="username" name="username" class="form-input" style="padding:12px 16px; border-radius:12px; width:100%;" placeholder="Admin identifier" autofocus required>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: var(--space-4);">
-                    Enter Admin Panel
+                <div class="form-group" style="margin-bottom:24px;">
+                    <label for="password" class="form-label" style="font-weight:700; color:var(--color-neutral-400); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Password</label>
+                    <input type="password" id="password" name="password" class="form-input" style="padding:12px 16px; border-radius:12px; width:100%;" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; padding:14px; border-radius:12px; border:none; font-weight:800; font-size:15px; cursor:pointer; margin-bottom:20px; box-shadow:0 4px 12px rgba(16,185,129,0.2);">
+                    Sign In to Dashboard
                 </button>
 
                 <div class="text-center">
-                    <a href="../index.php" class="btn btn-ghost">Back to Home</a>
+                    <a href="../index.php" style="font-size:13px; font-weight:700; color:var(--color-neutral-400); text-decoration:none;">← Back to E-FARM Home</a>
                 </div>
             </form>
         </div>

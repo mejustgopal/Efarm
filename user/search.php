@@ -116,9 +116,12 @@ if($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         echo "</tbody>";
     } else {
-        echo "<tbody><tr><td colspan='9' style='text-align: center; padding: var(--space-16); color: var(--color-neutral-500);">';
-        echo 'No products found matching \"'.htmlspecialchars($str).'\". <a href="item.php" style="color: var(--color-primary-600);">Browse all products</a>';
+        echo "<tbody><tr><td colspan='9' style='text-align: center; padding: var(--space-16); color: var(--color-neutral-500);'>";
+        echo 'No products found matching "'.htmlspecialchars($str).'". <a href="item.php" style="color: var(--color-primary-600);">Browse all products</a>';
         echo '</td></tr></tbody>';
+    }
+    } catch(Exception $e) {
+        echo "<tbody><tr><td colspan='9' style='text-align: center; color: var(--color-error);'>An error occurred while searching.</td></tr></tbody>";
     }
 }
 ?>

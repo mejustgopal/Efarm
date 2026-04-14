@@ -2,146 +2,179 @@
 session_start();
 require_once __DIR__ . '/../config.php';
 
-if(!isset($_SESSION['usr'])) {
+if (!isset($_SESSION['usr'])) {
     header('Location: login.php');
+    exit();
+}
+
+$items_id = intval($_GET['items_id'] ?? 0);
+$item     = null;
+$error    = '';
+
+if ($items_id > 0) {
+    try {
+        $conn = getDbConnection();
+        $stmt = $conn->prepare("SELECT * FROM items WHERE items_id = ?");
+        $stmt->bind_param("i", $items_id);
+        $stmt->execute();
+        $item = $stmt->get_result()->fetch_assoc();
+        if (!$item) $error = "Product not found.";
+    } catch (Exception $e) {
+        $error = "Database error: " . $e->getMessage();
+    }
+} else {
+    $error = "No product ID provided.";
 }
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Edit Item - E-FARM Admin</title>
-	<link rel="stylesheet" href="../css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product | E-FARM Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/dark-theme.css">
     <script src="../js/theme.js"></script>
+    <style>
+        .form-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 680px;
+            margin: 0 auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.04);
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+        .field-label {
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--color-neutral-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .field-input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(0,0,0,0.09);
+            font-size: 14px;
+            font-family: inherit;
+            background: rgba(255,255,255,0.8);
+            color: var(--color-neutral-900);
+            outline: none;
+            transition: border-color 0.15s;
+            box-sizing: border-box;
+        }
+        .field-input:focus { border-color: #10B981; }
+        [data-theme="dark"] .field-input { background: rgba(255,255,255,0.05); color: white; border-color: rgba(255,255,255,0.1); }
+        .field-input[readonly] { background: rgba(0,0,0,0.04); cursor: not-allowed; }
+        .id-badge {
+            display: inline-block;
+            background: rgba(16,185,129,0.1);
+            color: #065f46;
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+    </style>
 </head>
-<body>
-    <!-- Hero Section -->
-    <div class="hero" style="padding: var(--space-12) var(--space-6);">
-        <h1 class="hero-title" style="font-size: var(--font-size-4xl);">E-FARM ADMIN</h1>
-        <p class="hero-subtitle">Edit Product</p>
-    </div>
+<body style="margin:0;padding:0;">
+<?php $activePage = 'products'; include 'admin_sidebar.php'; ?>
 
-    <!-- Search Bar -->
-    <div class="container">
-        <div class="flex justify-center mb-6">
-            <form method="post" action="search.php" class="search-wrapper">
-                <input type="text" name="search" placeholder="Enter the product name here..." class="search-input">
-                <button type="submit" name="submit" class="btn btn-primary btn-sm search-btn">Submit</button>
-            </form>
+    <div class="admin-content">
+        <div class="section-header">
+            <h2 class="section-title">✏️ Edit Product</h2>
+            <a href="view_item.php" class="btn btn-ghost btn-sm" style="border-radius:10px;">← Back to Catalog</a>
         </div>
-    </div>
 
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="navbar-container">
-            <a href="admin_home.php" class="navbar-brand">E-FARM Admin</a>
-            <ul class="navbar-menu">
-                <li><a href="admin_home.php" class="navbar-link">Dashboard</a></li>
-                <li><a href="insert_item.php" class="navbar-link">Add Item</a></li>
-                <li><a href="insert_user.php" class="navbar-link">Add User</a></li>
-                <li><a href="view_item.php" class="navbar-link active">Manage Products</a></li>
-                <li><a href="view_user.php" class="navbar-link">Manage Users</a></li>
-                <li><a href="a_logout.php" class="navbar-link">Logout</a></li>
-                <li>
-                    <button class="btn btn-ghost btn-sm theme-toggle-btn" aria-label="Toggle Theme" style="border:none;">
-                        <span class="icon-sun">☀️</span>
-                        <span class="icon-moon">🌙</span>
-                    </button>
-                </li>
-            </ul>
-        </div>
-    </nav>
+        <?php if ($error): ?>
+            <div style="background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;border-radius:12px;padding:14px 18px;margin-bottom:16px;">
+                ❌ <?php echo htmlspecialchars($error); ?>
+            </div>
+        <?php elseif ($item): ?>
 
-    <!-- Edit Form -->
-    <div class="container" style="max-width: 700px; margin-top: var(--space-8);">
-        <div class="glass-card">
-            <h2 class="text-center mb-6">✏️ Edit Product</h2>
-            
-<?php
-$items_id = $_GET['items_id'];
+        <div class="form-card">
+            <div class="id-badge">📦 Product #<?php echo $item['items_id']; ?> — <?php echo htmlspecialchars($item['name']); ?></div>
 
-try {
-    $conn = getDbConnection();
-} catch (Exception $e) {
-    die('Database connection failed: ' . $e->getMessage());
-}
-
-$sql1 = "SELECT * from items where items_id='$items_id'";
-$result1 = mysqli_query($conn, $sql1);
-$resultCheck1 = mysqli_num_rows($result1);
-
-if($resultCheck1 > 0) {
-    while ($row = mysqli_fetch_assoc($result1)) {
-        $u1 = $row['name'];
-        $u2 = $row['brand'];
-        $u3 = $row['description'];
-        $u4 = $row['types'];
-        $u5 = $row['price'];
-        $u6 = $row['stock'];
-    }
-}
-?>
-            
             <form method="post" action="edit_item_connection.php">
-                <div class="form-group">
-                    <label for="items_id" class="form-label">Item ID</label>
-                    <input type="text" id="items_id" name="items_id" class="form-input" readonly value="<?php echo $items_id; ?>">
+                <input type="hidden" name="items_id" value="<?php echo $item['items_id']; ?>">
+
+                <div class="form-group" style="margin-bottom:18px;">
+                    <label class="field-label">Product Name</label>
+                    <input type="text" name="name" class="field-input"
+                           value="<?php echo htmlspecialchars($item['name']); ?>"
+                           required pattern="[a-zA-Z0-9 ]+" autofocus>
                 </div>
 
-                <div class="form-group">
-                    <label for="name" class="form-label">Item Name</label>
-                    <input type="text" id="name" name="name" class="form-input" value="<?php echo $u1; ?>" required pattern="[a-zA-Z0-9 ]+" autofocus>
+                <div class="form-grid" style="margin-bottom:18px;">
+                    <div class="form-group">
+                        <label class="field-label">Brand</label>
+                        <input type="text" name="brand" class="field-input"
+                               value="<?php echo htmlspecialchars($item['brand']); ?>"
+                               required>
+                    </div>
+                    <div class="form-group">
+                        <label class="field-label">Category</label>
+                        <input list="types_list" name="types" class="field-input"
+                               value="<?php echo htmlspecialchars($item['types']); ?>"
+                               required pattern="[A-Z]+" title="UPPERCASE letters only">
+                        <datalist id="types_list">
+                            <option value="FERTILIZER">
+                            <option value="HERBICIDE">
+                            <option value="INSECTICIDES">
+                            <option value="PESTICIDES">
+                            <option value="SPICES">
+                            <option value="VEGETABLE">
+                            <option value="FRUIT">
+                            <option value="WAGON">
+                            <option value="TOOLS">
+                            <option value="MOTOR">
+                            <option value="EARTHMOVER">
+                            <option value="TRACTOR">
+                            <option value="HARVESTER">
+                            <option value="SPRAYER">
+                            <option value="OTHER">
+                        </datalist>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="brand" class="form-label">Product Brand</label>
-                    <input type="text" id="brand" name="brand" class="form-input" value="<?php echo $u2; ?>" required pattern="[a-zA-z ]+" title="No Numbers">
+                <div class="form-group" style="margin-bottom:18px;">
+                    <label class="field-label">Description</label>
+                    <textarea name="description" class="field-input"
+                              style="min-height:90px;resize:vertical;" required><?php echo htmlspecialchars($item['description']); ?></textarea>
                 </div>
 
-                <div class="form-group">
-                    <label for="description" class="form-label">Description</label>
-                    <input type="text" id="description" name="description" class="form-input" value="<?php echo $u3; ?>" pattern="[a-zA-z0-9._ ]+" title="No special characters" required>
+                <div class="form-grid" style="margin-bottom:24px;">
+                    <div class="form-group">
+                        <label class="field-label">Price (₹)</label>
+                        <input type="number" name="price" class="field-input"
+                               value="<?php echo htmlspecialchars($item['price']); ?>"
+                               min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="field-label">Stock Quantity</label>
+                        <input type="number" name="stock" class="field-input"
+                               value="<?php echo htmlspecialchars($item['stock']); ?>"
+                               min="0" required>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="types" class="form-label">Types</label>
-                    <input list="types" id="types" name="types" class="form-input" value="<?php echo $u4; ?>" placeholder="Select From List" required pattern="[A-Z]+" title="Capital Letters Only">
-                    <datalist id="types">
-                        <option value="FERTILIZER">
-                        <option value="HERBICIDE">
-                        <option value="INSECTICIDES">
-                        <option value="PESTICIDES">
-                        <option value="SPICES">
-                        <option value="VEGETABLE">
-                        <option value="FRUIT">
-                        <option value="WAGON">
-                        <option value="TOOLS">
-                        <option value="MOTOR">
-                        <option value="EARTHMOVER">
-                        <option value="TRACTOR">
-                        <option value="HARVESTER">
-                        <option value="SPRAYER">
-                        <option value="OTHER">
-                    </datalist>
-                </div>
-
-                <div class="form-group">
-                    <label for="price" class="form-label">Price (₹)</label>
-                    <input type="number" id="price" name="price" class="form-input" value="<?php echo $u5; ?>" min="1" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="stock" class="form-label">Stock</label>
-                    <input type="number" id="stock" name="stock" class="form-input" value="<?php echo $u6; ?>" min="1" required>
-                </div>
-
-                <button type="submit" class="btn btn-primary" style="width: 100%;">
-                    UPDATE ITEM
+                <button type="submit" class="btn btn-primary"
+                        style="width:100%;padding:14px;border-radius:12px;border:none;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,0.2);">
+                    💾 Save Changes
                 </button>
             </form>
         </div>
+
+        <?php endif; ?>
     </div>
+</div></div>
 </body>
 </html>

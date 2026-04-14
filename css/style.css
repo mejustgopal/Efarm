@@ -34,57 +34,59 @@
    CSS Custom Properties (Design Tokens)
    ============================================ */
 :root {
-  /* Color Palette - Modern HSL-based colors */
-  --color-primary-50: hsl(158, 64%, 95%);
-  --color-primary-100: hsl(158, 64%, 85%);
-  --color-primary-200: hsl(158, 64%, 75%);
-  --color-primary-300: hsl(158, 64%, 65%);
-  --color-primary-400: hsl(158, 64%, 55%);
-  --color-primary-500: hsl(158, 64%, 45%);
-  --color-primary-600: hsl(158, 64%, 35%);
-  --color-primary-700: hsl(158, 64%, 25%);
-  --color-primary-800: hsl(158, 64%, 15%);
-  --color-primary-900: hsl(158, 64%, 10%);
+  /* Color Palette - Vibrant Nature Theme (E-FARM) */
+  --color-primary-50: hsl(100, 80%, 96%); /* Very light leaf */
+  --color-primary-100: hsl(100, 75%, 90%);
+  --color-primary-200: hsl(100, 70%, 80%);
+  --color-primary-300: hsl(100, 65%, 65%);
+  --color-primary-400: hsl(100, 70%, 48%);
+  --color-primary-500: hsl(100, 75%, 38%); /* Vibrant Leaf Green */
+  --color-primary-600: hsl(100, 80%, 28%);
+  --color-primary-700: hsl(100, 75%, 22%);
+  --color-primary-800: hsl(100, 70%, 16%);
+  --color-primary-900: hsl(100, 65%, 10%);
 
-  --color-secondary-50: hsl(45, 93%, 95%);
-  --color-secondary-100: hsl(45, 93%, 85%);
-  --color-secondary-200: hsl(45, 93%, 75%);
-  --color-secondary-300: hsl(45, 93%, 65%);
-  --color-secondary-400: hsl(45, 93%, 55%);
-  --color-secondary-500: hsl(45, 93%, 47%);
-  --color-secondary-600: hsl(45, 93%, 37%);
-  --color-secondary-700: hsl(45, 93%, 27%);
+  /* Secondary: Sunny Warm Yellow/Orange */
+  --color-secondary-50: hsl(35, 100%, 96%);
+  --color-secondary-100: hsl(35, 100%, 90%);
+  --color-secondary-200: hsl(35, 100%, 80%);
+  --color-secondary-300: hsl(35, 100%, 65%);
+  --color-secondary-400: hsl(35, 100%, 55%);
+  --color-secondary-500: hsl(35, 95%, 45%); 
+  --color-secondary-600: hsl(35, 90%, 35%);
+  --color-secondary-700: hsl(35, 85%, 25%);
 
-  --color-accent-50: hsl(217, 91%, 95%);
-  --color-accent-100: hsl(217, 91%, 85%);
-  --color-accent-200: hsl(217, 91%, 75%);
-  --color-accent-300: hsl(217, 91%, 65%);
-  --color-accent-400: hsl(217, 91%, 55%);
-  --color-accent-500: hsl(217, 91%, 45%);
-  --color-accent-600: hsl(217, 91%, 35%);
+  /* Accent: Earthy Terracotta */
+  --color-accent-50: hsl(15, 60%, 96%);
+  --color-accent-100: hsl(15, 55%, 90%);
+  --color-accent-200: hsl(15, 50%, 80%);
+  --color-accent-300: hsl(15, 45%, 65%);
+  --color-accent-400: hsl(15, 40%, 55%);
+  --color-accent-500: hsl(15, 65%, 48%); 
+  --color-accent-600: hsl(15, 60%, 38%);
 
-  --color-neutral-50: hsl(220, 14%, 96%);
-  --color-neutral-100: hsl(220, 14%, 90%);
-  --color-neutral-200: hsl(220, 14%, 80%);
-  --color-neutral-300: hsl(220, 14%, 70%);
-  --color-neutral-400: hsl(220, 14%, 60%);
-  --color-neutral-500: hsl(220, 14%, 50%);
-  --color-neutral-600: hsl(220, 14%, 40%);
-  --color-neutral-700: hsl(220, 14%, 30%);
-  --color-neutral-800: hsl(220, 14%, 20%);
-  --color-neutral-900: hsl(220, 14%, 10%);
+  --color-neutral-50: hsl(100, 10%, 97%);
+  --color-neutral-100: hsl(100, 10%, 92%);
+  --color-neutral-200: hsl(100, 10%, 82%);
+  --color-neutral-300: hsl(100, 10%, 70%);
+  --color-neutral-400: hsl(100, 10%, 60%);
+  --color-neutral-500: hsl(100, 10%, 50%);
+  --color-neutral-600: hsl(100, 10%, 40%);
+  --color-neutral-700: hsl(100, 10%, 30%);
+  --color-neutral-800: hsl(100, 10%, 20%);
+  --color-neutral-900: hsl(100, 10%, 10%);
 
   --color-success: hsl(142, 71%, 45%);
   --color-warning: hsl(38, 92%, 50%);
   --color-error: hsl(0, 84%, 60%);
   --color-info: hsl(199, 89%, 48%);
 
-  /* Gradients */
-  --gradient-primary: linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-primary-700) 100%);
+  /* Richer Gradients */
+  --gradient-primary: linear-gradient(135deg, var(--color-primary-400) 0%, var(--color-primary-600) 100%);
   --gradient-secondary: linear-gradient(135deg, var(--color-secondary-400) 0%, var(--color-secondary-600) 100%);
   --gradient-accent: linear-gradient(135deg, var(--color-accent-400) 0%, var(--color-accent-600) 100%);
-  --gradient-hero: linear-gradient(135deg, var(--color-primary-600) 0%, var(--color-accent-600) 100%);
-  --gradient-overlay: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.6) 100%);
+  --gradient-hero: linear-gradient(135deg, var(--color-primary-800) 0%, var(--color-primary-500) 100%);
+  --gradient-overlay: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.8) 100%);
 
   /* Typography */
   --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -195,18 +197,18 @@
 /* Dark Theme Overrides */
 [data-theme="dark"] {
   /* Backgrounds */
-  --color-primary-50: hsl(220, 14%, 10%);
-  --color-primary-100: hsl(220, 14%, 15%);
-  --color-accent-50: hsl(220, 14%, 8%);
+  --color-primary-50: hsl(100, 14%, 10%);
+  --color-primary-100: hsl(100, 14%, 15%);
+  --color-accent-50: hsl(15, 14%, 8%);
 
   /* Text */
-  --color-neutral-800: hsl(220, 14%, 90%);
+  --color-neutral-800: hsl(100, 14%, 90%);
   /* Main text */
-  --color-neutral-900: hsl(220, 14%, 98%);
+  --color-neutral-900: hsl(100, 14%, 98%);
   /* Headings */
-  --color-neutral-600: hsl(220, 14%, 70%);
+  --color-neutral-600: hsl(100, 14%, 70%);
   /* Subtitles */
-  --color-neutral-700: hsl(220, 14%, 80%);
+  --color-neutral-700: hsl(100, 14%, 80%);
   /* Labels */
 
   /* Components */
@@ -268,7 +270,7 @@
   }
 
   /* Gradient adjustments for dark mode */
-  --gradient-hero: linear-gradient(135deg, hsl(158, 64%, 20%) 0%, hsl(217, 91%, 20%) 100%);
+  --gradient-hero: linear-gradient(135deg, hsl(100, 80%, 15%) 0%, hsl(100, 60%, 25%) 100%);
 }
 
 /* Smooth Theme Transition */
@@ -1158,6 +1160,25 @@ a:hover {
 }
 
 /* ============================================
+   Typography Utilities (Responsive)
+   ============================================ */
+.text-responsive-h1 {
+  font-size: 3.5rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+.text-responsive-h2 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.text-responsive-p {
+  font-size: 1.25rem;
+  opacity: 0.95;
+  line-height: 1.6;
+}
+
+/* ============================================
    Responsive Design
    ============================================ */
 @media (max-width: 768px) {
@@ -1168,11 +1189,34 @@ a:hover {
 
   .navbar-container {
     flex-direction: column;
-    align-items: stretch;
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
   }
 
   .navbar-menu {
+    flex-direction: column;
     justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+  
+  .navbar-link {
+    width: 100%;
+    text-align: center;
+    display: block;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .text-responsive-h1 {
+    font-size: 2.5rem;
+  }
+  .text-responsive-h2 {
+    font-size: 2rem;
+  }
+  .text-responsive-p {
+    font-size: 1.1rem;
   }
 
   .hero {
@@ -1214,6 +1258,16 @@ a:hover {
   .btn-lg {
     padding: var(--space-3) var(--space-6);
     font-size: var(--font-size-base);
+  }
+
+  .text-responsive-h1 {
+    font-size: 2rem;
+  }
+  .text-responsive-h2 {
+    font-size: 1.75rem;
+  }
+  .text-responsive-p {
+    font-size: 1rem;
   }
 }
 

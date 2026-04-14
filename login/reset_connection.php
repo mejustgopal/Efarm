@@ -1,36 +1,47 @@
 <?php
+session_start();
+require_once __DIR__ . '/../config.php';
 
-$host="localhost";
-$dbusername = "root";
-$dbpassword = "";
-$dbname = "alb";
+try {
+    $conn = getDbConnection();
 
-$conn = new mysqli($host, $dbusername, $dbpassword, $dbname);
+    // Prevent SQL injection by using prepared statements
+    $email = trim($_POST['email']);
+    $mobile = trim($_POST['mobile']);
 
-if (mysqli_connect_error()) {
-		die('Connect error('. mysqli_connect_error().')'. mysqli_connect_error());
-	}
+    $stmt = $conn->prepare("SELECT users_id FROM `users` WHERE `email`=? AND `mobile`=?");
+    $stmt->bind_param("ss", $email, $mobile);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
-
-    $email = $_POST['email'];
-    $mobile = $_POST['mobile'];
-
-        $sql = "SELECT * FROM `users` WHERE `email`='$email' && `mobile`='$mobile';";
-        $result=mysqli_query($conn, $sql);
-       $resultCheck = mysqli_num_rows($result);
-       if($resultCheck > 0){
-
-           while ($row = mysqli_fetch_assoc($result)) {
-
-			session_start();
-            $_SESSION['tmp1']=$row['password'];
-			header('Location: reset.php');
-          
-           }
-       }
-       else{
-        session_start();
-        $_SESSION['tmp1']="Invalid username or mobile!";
+    if($result->num_rows > 0){
+        $row = $result->fetch_assoc();
+        
+        // Generate a 6-digit OTP
+        $otp = rand(100000, 999999);
+        
+        // Save OTP and user ID to session securely
+        $_SESSION['reset_otp'] = $otp;
+        $_SESSION['reset_user_id'] = $row['users_id'];
+        
+        // Advanced Security Initialization
+        $_SESSION['otp_expiry'] = time() + (5 * 60); // 5 minutes strictly
+        $_SESSION['otp_attempts'] = 0; // Initialize brute-force counter
+        
+        // Simulate sending an SMS
+        // In a real production scenario, integrate an SMS Gateway API (like Twilio or AWS SNS) right here
+        $_SESSION['otp_alert'] = "Mock SMS: Your fresh E-FARM Reset Code is " . $otp . ". Valid for 5 min.";
+        
+        header('Location: verify_otp.php');
+        exit();
+    } else {
+        $_SESSION['tmp'] = "Invalid email or mobile number!";
         header('Location: reset.php');
+        exit();
     }
+} catch (Exception $e) {
+    $_SESSION['tmp'] = "System error occurred.";
+    header('Location: reset.php');
+    exit();
+}
 ?>
